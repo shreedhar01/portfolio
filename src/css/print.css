@@ -1,0 +1,93 @@
+@page { size: A4; margin: 12mm 15mm; }
+
+/* Keep the printable edition on white paper, regardless of the screen theme. */
+:root, :root[data-theme] {
+    color-scheme: light;
+    --page: white;
+    --ink: #1c1b19;
+    --text: var(--ink);
+    --body: var(--ink);
+    --muted: #65635d;
+    --line: #d4d1c9;
+    --accent: #ac3127;
+    --red: #d55441;
+    --blue: #3a73c2;
+    --gold: #d79523;
+    --green: #168e76;
+}
+body, .paper-head { font: 10.25pt/1.3 var(--serif); print-color-adjust: exact; }
+.shell, .paper-head { width: 100%; padding: 0; }
+.site-header, .skip-link, .backdrop, .margin-note, h1 a, .hint, .featured-visual, .eyebrow,
+.work-card > .icon, .bio, .about-copy > p, #contact, .signature, .site-footer .text-link,
+.text-link .icon, .button .icon, .index::after { display: none; }
+h1 { font-size: 32pt; padding-block: .3em .21em; border-width: 3pt 0 1pt; }
+.byline { margin-top: 10pt; }
+.affiliation { font-size: 12pt; }
+.byline .socials { margin-top: 4pt; font-size: 9pt; }
+.byline .socials a:first-child { font-size: 8.5pt; }
+.socials .icon { width: 9pt; height: 9pt; }
+.abstract { margin-top: 10pt; width: 90%; }
+.abstract h2 { font-size: 13pt; }
+.abstract p { margin-top: 4pt; font-size: inherit; line-height: 1.35; }
+.abstract a { text-decoration: none; color: var(--ink); }
+
+.attention { margin-top: 10pt; width: 62%; }
+.attention-map > svg { height: 63pt; }
+.attention-map.isolated path { opacity: .8; stroke-width: 2.5; }
+.tokens { height: 14pt; margin-top: 3pt; }
+.tokens button, .tokens button.selected { font-size: 7.5pt; padding: .24em .4em; box-shadow: none; background: none; }
+.tokens button::before { bottom: calc(100% + 2pt); width: 3pt; height: 3pt; }
+.attention figcaption { margin-top: 2pt; font-size: 9pt; }
+
+.section { margin-top: 12pt; padding: 0; border: 0; background: none; }
+.section-heading { margin: 0; padding-bottom: 3pt; border-bottom: 1pt solid; }
+.section h2 { font-size: 16pt; font-weight: 650; letter-spacing: -.025em; gap: .6em; }
+.index { font: inherit; color: inherit; }
+.section h3 { margin: 0; font-size: 11.5pt; font-weight: 650; letter-spacing: -.02em; }
+.text-link, .featured .button {
+    border: 0;
+    padding: 0;
+    min-height: 0;
+    background: none;
+    color: var(--accent);
+    font: 510 8pt/1.35 var(--sans);
+}
+.work-grid { display: block; margin: 0; }
+.work-section { counter-reset: project; }
+.work-section h3::before { counter-increment: project; content: "1." counter(project) " "; }
+.featured, .work-card {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    gap: 3pt 10pt;
+    padding: 6pt 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    border-bottom: .5pt solid var(--line);
+    align-items: start;
+}
+.work-card:last-child { border: 0; padding-bottom: 0; }
+.featured-copy { display: contents; }
+.featured-copy > :not(h3), .work-card > :not(h3) { grid-column: 2; }
+.featured-copy > p:not(.eyebrow), .work-card > p:not(.eyebrow) { margin: 0; font-size: inherit; }
+.featured .actions { margin: 0; gap: 14pt; }
+.tags { display: block; }
+.tags li { display: inline; font: 8pt/1.35 var(--mono); background: none; border: 0; padding: 0; color: var(--muted); }
+.tags li + li::before { content: "· "; }
+
+.about-grid { grid-template-columns: 1fr 1fr; gap: 16pt; margin-top: 9pt; }
+.about-copy .print-label { display: block; margin-bottom: 4pt; }
+.print-label::before { content: "2.1 "; }
+.experience h3::before { content: "2.2 "; }
+.stack { margin: 0; }
+.stack, .experience p:not(.date), .experience h4 { font-size: 10pt; }
+.stack div { grid-template-columns: 62pt 1fr; gap: 4pt; padding-block: 5pt; }
+.experience ul { margin-top: 5pt; }
+.experience li { padding: 0; }
+.experience li::before, .experience li::after { display: none; }
+.experience h4 { margin: 0 0 1pt; }
+.experience .date { margin-bottom: 2pt; font: 8pt/1.35 var(--mono); text-transform: none; color: var(--muted); letter-spacing: normal; }
+.experience li + li { margin-top: 6pt; }
+.site-footer { margin-top: 9pt; padding: 5pt 0 0; border-top: 1pt solid; font-size: 8.5pt; text-shadow: none; }
+.site-footer cite { font-size: inherit; }
+.print-url { display: block; }
