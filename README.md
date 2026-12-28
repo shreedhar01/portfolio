@@ -1,29 +1,26 @@
-# Shreedhar Kala Magar — Portfolio
+# shreedhar.dev
 
-[shreedhar.dev](https://shreedhar.dev) presents Shreedhar’s mobile development work, on-device AI projects, and open-source contributions. The introduction borrows its title, abstract, and interactive figure layout from [Attention Is All You Need](https://arxiv.org/abs/1706.03762). An animated neural network stays in the background as you scroll.
+The website of Shreedhar Kala Magar, a full-stack developer in Nepal. It helps small businesses see his work and message him on WhatsApp about a website or app.
 
-Open `index.html` in a browser. All fonts, images, and scripts are local. The site needs no build step. GitHub Pages serves the repository root, and `CNAME` configures the custom domain.
+It is a static page with no build step, hosted on GitHub Pages. To preview it, run this in the project folder and open http://localhost:8000:
 
-## Site files
+```sh
+python3 -m http.server 8000
+```
 
-- `index.html` contains the portfolio, attention diagram, contact links, and social metadata.
-- `src/css/style.css` defines the responsive layout, animated background, and dark and light themes. The dark theme is the default.
-- `src/css/intro.css` styles the introduction and its attention diagram.
-- `src/js/theme.js` restores the saved theme before the first paint.
-- `src/js/app.js` controls the menu, section navigation, Nepal clock, theme switcher, background animation, and interactive figure.
-- `assets/fonts/` contains STIX Two Text, Geist, and Geist Mono with their SIL Open Font Licenses.
-- `assets/images/` includes the neural network artwork, site mark, portrait, ShroudChat screenshots, and social sharing image.
+## Files
 
-## Background motion
+- `index.html` contains all the page content.
+- `src/css/style.css` contains the styles. Colours and fonts are set at the top.
+- `src/js/app.js` runs the changing headline, the work slider, the sunrise, the ShroudChat demo, the crossed-out words in the introduction, the floating button and the business name boxes.
+- `assets/fonts/` contains Figtree and Newsreader with their SIL Open Font Licenses.
+- `assets/images/` contains the project pictures, icons and social sharing image.
 
-Use the pause or play button in the header to control the animation from any section. The animation starts paused when the device requests reduced motion.
+## Good to know
 
-## Interactive figure
-
-Hover over or focus a word to preview its connections. Select a word to keep its connections highlighted. Select it again or press Escape in the figure to reset. The curves are hand-drawn illustrations. Their colors and thicknesses do not represent measurements from a trained model.
-
-The SVG and the word buttons share a horizontal scale of 880 units. When editing a word’s position, match its `--x` value to the endpoints of its curves.
-
-## Printable portfolio
-
-The PDF link serves [a one-page A4 edition](assets/shreedhar-kala-magar.pdf). After changing portfolio content, use the browser’s Save as PDF option with A4 paper, 100% scale, and browser headers and footers disabled. The print layout comes from `src/css/print.css`. Check that the output fits one page and that internal links point to the published site before replacing the download.
+- **Mountains:** the page starts at night and ends at sunrise over the same mountains. They are drawn once at the top of `index.html` and coloured in `src/css/style.css` with `--lit`, `--shade`, `--haze`, `--hill` and `--ground`.
+- **Work slider:** each `<article class="slide">` in `index.html` is a project. It needs at least four to loop smoothly. When you add one, set its `--pos` and update the total beside the arrows. The website pictures are full-page screenshots, one for computers and one ending in `-phone`.
+- **Pricing cards:** the three cards show one mountain drawing (`#range` in `index.html`), and `--slice` picks the third each card shows. If a price changes, also update "Save NPR 29,999" on the Both card and in the "Website, app or both?" answer.
+- **ShroudChat demo:** its timing follows a recording of the real app, so don't speed up the replies.
+- **Business name boxes:** there is one in the last slide and one at the end of the page, and they share the same name. The web address in the slide is only for show. "Build it" opens the visitor's WhatsApp with the message filled in. Nothing is sent to or stored on a server. The phone number appears in both `index.html` and `src/js/app.js`.
+- **Reduced motion:** when a device asks for less motion, the headline, screens, flags and sun stay still and the chat shows finished.

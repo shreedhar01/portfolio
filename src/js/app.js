@@ -1,158 +1,302 @@
-const root = document.documentElement;
-const themeToggle = document.querySelector(".theme-toggle");
+const PHONE = "9779866141911";
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const byId = (id) => document.getElementById(id);
 
-function syncThemeToggle() {
-    const nextTheme = root.dataset.theme === "light" ? "dark" : "light";
-    themeToggle.setAttribute("aria-label", `Switch to ${nextTheme} theme`);
+const openWhatsApp = (message) => {
+    window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+};
+
+/* Headline: swap "website" and "app". */
+{
+    const hero = document.querySelector(".hero");
+    const words = [...hero.querySelectorAll(".word")];
+
+    let heroVisible = true;
+
+    new IntersectionObserver(([entry]) => {
+        heroVisible = entry.isIntersecting;
+    }).observe(hero);
+
+    setInterval(() => {
+        if (reducedMotion.matches || document.hidden || !heroVisible) return;
+        const next = words.find((word) => word.dataset.word !== hero.dataset.word);
+        for (const word of words) {
+            word.classList.toggle("enter", word === next);
+            word.classList.toggle("leave", word !== next);
+        }
+        hero.dataset.word = next.dataset.word;
+    }, 2600);
 }
 
-syncThemeToggle();
-themeToggle.hidden = false;
-themeToggle.addEventListener("click", () => {
-    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
-    syncThemeToggle();
-    try {
-        localStorage.setItem("theme", root.dataset.theme);
-    } catch {
-        // The current choice remains active for this page.
-    }
-});
+/* ShroudChat: replay a recorded chat while it is on screen. Times are in seconds and follow the real app. */
+{
+    const LENGTH = 27.6;
+    const FINISHED = 27;
+    const part = Object.fromEntries(
+        [...document.querySelectorAll("[data-chat]")].map((el) => [el.dataset.chat, el])
+    );
+    const box = document.querySelector(".chat-box");
+    const replies = [
+        { el: part.reply1, text: part.reply1.textContent, from: 3.6, to: 7 },
+        { el: part.reply2, text: part.reply2.textContent, from: 15.6, to: 18.9 }
+    ];
+    let timer;
 
-const header = document.querySelector(".site-header");
-const menuToggle = document.querySelector(".menu-toggle");
-const links = [...document.querySelectorAll(".navigation a")];
-const sections = links.map(link => document.querySelector(link.hash));
+    const show = (time) => {
+        for (const { el, text, from, to } of replies) {
+            const progress = Math.min(1, Math.max(0, (time - from) / (to - from)));
+            el.textContent = text.slice(0, Math.round(text.length * progress));
+            el.hidden = !el.textContent;
+        }
+        const secondSent = time > 13.7;
+        part.speed1.hidden = time <= 7.1;
+        part.sent2.hidden = !secondSent;
+        part.speed2.hidden = time <= 19;
+        part.wait.hidden = !(part.reply1.hidden || (secondSent && part.reply2.hidden));
 
-function closeMenu() {
-    menuToggle.setAttribute("aria-expanded", "false");
+        let state = "empty";
+        if (time > 10 && time <= 11.9) state = "listening";
+        else if (time > 11.9 && !secondSent) state = "typed";
+        box.dataset.state = state;
+        part.box.textContent = { empty: "Message", listening: "Listening…", typed: "What are you doing?" }[state];
+    };
+
+    const stop = () => {
+        clearInterval(timer);
+        show(FINISHED);
+    };
+
+    const play = () => {
+        stop();
+        if (reducedMotion.matches) return;
+        const started = performance.now();
+        const tick = () => show(((performance.now() - started) / 1000) % LENGTH);
+        tick();
+        timer = setInterval(tick, 90);
+    };
+
+    new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) play();
+        else stop();
+    }, { threshold: 0.35 }).observe(document.querySelector(".phone"));
 }
 
-menuToggle.hidden = false;
-menuToggle.addEventListener("click", () => {
-    const open = menuToggle.getAttribute("aria-expanded") === "true";
-    menuToggle.setAttribute("aria-expanded", String(!open));
-});
-document.addEventListener("click", event => {
-    if (!menuToggle.contains(event.target)) closeMenu();
-});
-document.addEventListener("focusin", event => {
-    if (!header.contains(event.target)) closeMenu();
-});
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
-        closeMenu();
-        menuToggle.focus();
-    }
-});
-
-let activeLink;
-
-function trackSection() {
-    const atEnd = window.scrollY + window.innerHeight >= root.scrollHeight - 2;
-    const marker = header.offsetHeight + window.innerHeight * 0.2;
-    let current = sections.findLastIndex(section => section.getBoundingClientRect().top <= marker);
-
-    // On tall screens both final sections can fit at the bottom of the page.
-    if (atEnd) {
-        const target = links.findIndex(link => link.hash === location.hash);
-        current = target >= 0 && sections[target].getBoundingClientRect().top >= header.offsetHeight - 2
-            ? target : links.length - 1;
-    }
-
-    if (activeLink === links[current]) return;
-    activeLink?.removeAttribute("aria-current");
-    activeLink = links[current];
-    activeLink?.setAttribute("aria-current", "location");
+/* About: cross out "Agency" and "Middleman" once, when they come into view. */
+if (!reducedMotion.matches) {
+    const lines = byId("just-me");
+    lines.classList.add("waiting");
+    new IntersectionObserver(([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        lines.classList.remove("waiting");
+        observer.disconnect();
+    }, { threshold: 0.8 }).observe(lines);
 }
 
-trackSection();
-window.addEventListener("scroll", trackSection, { passive: true });
-window.addEventListener("resize", trackSection);
-window.addEventListener("hashchange", trackSection);
+/* Work slider: endless, with a neighbour showing on each side. */
+{
+    const stage = document.querySelector(".stage");
+    const slides = [...stage.querySelectorAll(".slide")];
+    const count = slides.length;
+    const wrap = (value, lowest) => ((((value - lowest) % count) + count) % count) + lowest;
+    let current = 0;
 
-const clock = document.querySelector(".clock");
-const nepalTime = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kathmandu",
-    hour: "2-digit",
-    minute: "2-digit",
-});
+    // Put the spare slide on the side we are moving towards, out of sight.
+    const arrange = (step) => {
+        const lowest = step > 0 ? -1 : 2 - count;
+        const positions = slides.map((_, index) => wrap(index - current, lowest));
+        slides.forEach((slide, index) => {
+            if (Number(slide.style.getPropertyValue("--pos")) === positions[index]) return;
+            slide.classList.add("jump");
+            slide.style.setProperty("--pos", positions[index]);
+        });
+        stage.getBoundingClientRect(); // Apply the jump before animating.
+        for (const slide of slides) slide.classList.remove("jump");
+        return positions;
+    };
 
-function updateClock() {
-    clock.textContent = nepalTime.format(new Date()) + " NPT";
-}
+    const move = (step) => {
+        const positions = arrange(step);
+        current = wrap(current + step, 0);
+        stage.classList.remove("dragging");
+        stage.style.setProperty("--drag", "0px");
+        slides.forEach((slide, index) => {
+            slide.style.setProperty("--pos", positions[index] - step);
+            slide.inert = index !== current;
+        });
+        byId("slide-number").textContent = current + 1;
+    };
 
-clock.hidden = false;
-updateClock();
-setInterval(updateClock, 10000);
+    byId("slide-next").addEventListener("click", () => move(1));
+    byId("slide-prev").addEventListener("click", () => move(-1));
 
-const activity = document.querySelector(".activity");
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Drag with a mouse or finger. Clicking a neighbour brings it to the middle.
+    let drag = null;
+    let blockClick = false;
 
-function setMotion(running) {
-    root.classList.toggle("running", running);
-    const label = running ? "Pause background animation" : "Play background animation";
-    activity.setAttribute("aria-label", label);
-    activity.title = label;
-}
+    stage.addEventListener("dragstart", (event) => event.preventDefault());
 
-setMotion(!reduceMotion.matches);
-activity.hidden = false;
-activity.addEventListener("click", () => setMotion(!root.classList.contains("running")));
-reduceMotion.addEventListener("change", () => setMotion(!reduceMotion.matches));
-
-// Both endpoints of each curve line up with word positions in the SVG viewBox.
-const map = document.querySelector(".attention-map");
-const words = [...map.querySelectorAll("button")];
-const positions = new Map(words.map(word => [Number(word.style.getPropertyValue("--x")), word]));
-const arcs = Array.from(map.querySelectorAll("path"), path => ({
-    path,
-    start: positions.get(Math.round(path.getPointAtLength(0).x)),
-    end: positions.get(Math.round(path.getPointAtLength(path.getTotalLength()).x)),
-}));
-const hint = document.querySelector(".hint");
-const statusText = map.querySelector('[role="status"]');
-let pinnedWord;
-
-function trace(word) {
-    map.classList.toggle("isolated", Boolean(word));
-    for (const arc of arcs) {
-        arc.path.classList.toggle("related", arc.start === word || arc.end === word);
-    }
-    for (const button of words) {
-        button.classList.toggle("selected", button === word);
-    }
-}
-
-function pin(word) {
-    pinnedWord = word;
-    const neighbors = new Set();
-    for (const { start, end } of arcs) {
-        if (start === word) neighbors.add(end);
-        if (end === word) neighbors.add(start);
-    }
-    const connected = words.filter(button => neighbors.has(button)).map(button => button.textContent);
-    statusText.textContent = word ? `“${word.textContent}” connects to ${connected.join(", ")}` : "Showing all connections.";
-    for (const button of words) {
-        button.setAttribute("aria-pressed", String(word === button));
-    }
-    hint.querySelector("span").textContent = word ? "Select again to reset" : "Select a word";
-    trace(word);
-}
-
-hint.hidden = false;
-for (const word of words) {
-    word.disabled = false;
-    word.setAttribute("aria-pressed", "false");
-    word.addEventListener("click", () => pin(pinnedWord === word ? null : word));
-    word.addEventListener("pointerenter", event => {
-        if (event.pointerType === "mouse" && !pinnedWord) trace(word);
+    stage.addEventListener("pointerdown", (event) => {
+        blockClick = false;
+        if (!event.isPrimary || event.button !== 0 || event.target.closest("input, button")) return;
+        const onScrollbar = event.target.matches(".screen") && event.offsetX > event.target.clientWidth;
+        if (!onScrollbar) drag = { x: event.clientX, y: event.clientY, side: 0 };
     });
-    word.addEventListener("pointerleave", () => trace(pinnedWord));
-    word.addEventListener("focus", () => {
-        if (word.matches(":focus-visible") && !pinnedWord) trace(word);
+
+    stage.addEventListener("pointermove", (event) => {
+        if (!drag) return;
+        const x = event.clientX - drag.x;
+        if (!drag.side) {
+            if (Math.abs(x) < 8 || Math.abs(x) < Math.abs(event.clientY - drag.y)) return;
+            stage.setPointerCapture(event.pointerId);
+            stage.classList.add("dragging");
+        }
+        const side = x < 0 ? 1 : -1;
+        if (side !== drag.side) arrange(side);
+        drag.side = side;
+        const limit = slides[current].offsetWidth;
+        stage.style.setProperty("--drag", `${Math.max(-limit, Math.min(limit, x))}px`);
     });
-    word.addEventListener("blur", () => trace(pinnedWord));
+
+    stage.addEventListener("pointerup", (event) => {
+        if (!drag) return;
+        const { x, side } = drag;
+        drag = null;
+        if (side) {
+            blockClick = true;
+            const far = Math.abs(event.clientX - x) > Math.min(110, slides[current].offsetWidth * 0.15);
+            if (far) move(side);
+            else settle();
+            return;
+        }
+        const middle = slides[current].getBoundingClientRect();
+        if (event.clientY > middle.bottom) return;
+        if (event.clientX < middle.left) move(-1);
+        else if (event.clientX > middle.right) move(1);
+    });
+
+    const settle = () => {
+        drag = null;
+        stage.classList.remove("dragging");
+        stage.style.setProperty("--drag", "0px");
+    };
+    stage.addEventListener("pointercancel", settle);
+
+    // Letting go after a drag shouldn't open the website under the pointer.
+    stage.addEventListener("click", (event) => {
+        if (!blockClick) return;
+        blockClick = false;
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
+
+    // Sideways trackpad swipe, or Shift and the mouse wheel: one slide per swipe.
+    let swiped = 0;
+    let swipeEnd;
+    stage.addEventListener("wheel", (event) => {
+        const x = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+        if (Math.abs(x) <= Math.abs(event.shiftKey ? 0 : event.deltaY)) return;
+        event.preventDefault(); // Otherwise the browser may go back a page.
+        clearTimeout(swipeEnd);
+        swipeEnd = setTimeout(() => { swiped = 0; }, 160);
+        if (Math.abs(swiped) >= 40) return;
+        swiped += x;
+        if (Math.abs(swiped) >= 40) move(swiped > 0 ? 1 : -1);
+    }, { passive: false });
+
+    for (const screen of stage.querySelectorAll(".screen")) {
+        screen.addEventListener("scroll", () => {
+            screen.classList.toggle("scrolled", screen.scrollTop > 20);
+        }, { passive: true });
+    }
 }
-map.addEventListener("keydown", event => {
-    if (event.key === "Escape") pin(null);
-});
+
+/* Scrolling the page lifts the sun and, on touch screens, scrolls the websites in the slider. */
+{
+    const touch = matchMedia("(hover: none)");
+    const screens = [...document.querySelectorAll(".screen")];
+    const next = document.querySelector(".next");
+    const sun = document.querySelector(".sun");
+    const clamp = (value) => Math.min(1, Math.max(0, value));
+    let queued = false;
+
+    const update = () => {
+        queued = false;
+        if (reducedMotion.matches) return;
+        if (touch.matches) {
+            for (const screen of screens) {
+                const box = screen.getBoundingClientRect();
+                const progress = clamp((innerHeight * 0.1 - box.top) / box.height);
+                screen.scrollTop = progress * box.height * 1.5;
+            }
+        }
+        const left = next.getBoundingClientRect().bottom - innerHeight;
+        sun.style.setProperty("--sunrise", `${clamp(left / (innerHeight * 0.8)) * 190}px`);
+    };
+
+    const queue = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+    };
+
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    update();
+}
+
+/* Floating button: hidden beside the other buttons it would repeat or cover. */
+{
+    const button = document.querySelector(".floating");
+    const covered = new Set();
+    const observer = new IntersectionObserver((entries) => {
+        for (const { target, isIntersecting } of entries) {
+            if (isIntersecting) covered.add(target);
+            else covered.delete(target);
+        }
+        button.inert = covered.size > 0;
+    }, { rootMargin: "0px 0px -15% 0px" });
+    observer.observe(document.querySelector(".hero-actions"));
+    observer.observe(document.querySelector(".stage"));
+    observer.observe(document.querySelector(".plans"));
+    observer.observe(byId("ask"));
+    observer.observe(document.querySelector(".next"));
+}
+
+/* Business name boxes, in the slider and at the end of the page. Both show the same name,
+   and "Build it" opens WhatsApp with it. */
+{
+    const forms = [...document.querySelectorAll(".biz-form")];
+    const inputs = forms.map((form) => form.querySelector("input"));
+
+    const show = (typed) => {
+        const name = typed.trim();
+        const size = name.length > 20 ? "longest" : name.length > 14 ? "long" : "";
+
+        byId("biz-title").textContent = name || "Your business";
+        byId("biz-title").dataset.size = size;
+
+        byId("slide-title").textContent = name || "This one could be";
+        byId("slide-title").dataset.size = size;
+        byId("slide-tagline").textContent = name ? "looks good here." : "yours.";
+        // Only for show. It doesn't check whether the domain is free.
+        const address = name.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
+        byId("slide-address").textContent = `${address || "yourbusiness"}.com`;
+    };
+
+    forms.forEach((form, index) => {
+        const input = inputs[index];
+        input.addEventListener("input", () => {
+            for (const other of inputs) if (other !== input) other.value = input.value;
+            show(input.value);
+        });
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            openWhatsApp(`Hello, I would like a website for ${input.value.trim() || "my business"}.`);
+        });
+    });
+
+    // The browser may restore typed text after a reload.
+    const restored = inputs.find((input) => input.value)?.value ?? "";
+    for (const input of inputs) input.value = restored;
+    show(restored);
+}
