@@ -227,38 +227,29 @@ if (!reducedMotion.matches) {
     }
 }
 
-/* Scrolling the page lifts the sun and, on touch screens, scrolls the websites in the slider. */
+/* On touch screens a button lets a finger scroll a website in the slider, so passing over it
+   scrolls the page as usual. */
+for (const button of document.querySelectorAll(".explore")) {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+        const free = button.parentElement.querySelector(".screen").classList.toggle("free");
+        button.textContent = free ? "Done" : "Scroll this page";
+    });
+}
+
+/* Scrolling lifts the sun. This and the flags only run while the sunrise is on screen, so the
+   rest of the page scrolls smoothly on phones. */
 {
-    const touch = matchMedia("(hover: none)");
-    const screens = [...document.querySelectorAll(".screen")];
     const next = document.querySelector(".next");
     const sun = document.querySelector(".sun");
-    const clamp = (value) => Math.min(1, Math.max(0, value));
     let queued = false;
 
     const update = () => {
         queued = false;
         if (still()) return;
-        if (touch.matches) {
-            for (const screen of screens) {
-                if (screen.classList.contains("free")) continue;
-                const box = screen.getBoundingClientRect();
-                const progress = clamp((innerHeight * 0.1 - box.top) / box.height);
-                screen.scrollTop = progress * box.height * 1.5;
-            }
-        }
-        const left = next.getBoundingClientRect().bottom - innerHeight;
-        sun.style.setProperty("--sunrise", `${clamp(left / (innerHeight * 0.8)) * 190}px`);
+        const left = (next.getBoundingClientRect().bottom - innerHeight) / (innerHeight * 0.8);
+        sun.style.setProperty("--sunrise", `${Math.min(1, Math.max(0, left)) * 190}px`);
     };
-
-    // On touch screens a button hands the scrolling over, so a passing finger isn't trapped.
-    for (const button of document.querySelectorAll(".explore")) {
-        button.hidden = false;
-        button.addEventListener("click", () => {
-            const free = button.parentElement.querySelector(".screen").classList.toggle("free");
-            button.textContent = free ? "Done" : "Scroll this page";
-        });
-    }
 
     const queue = () => {
         if (queued) return;
@@ -266,9 +257,13 @@ if (!reducedMotion.matches) {
         requestAnimationFrame(update);
     };
 
-    addEventListener("scroll", queue, { passive: true });
-    addEventListener("resize", queue);
-    update();
+    new IntersectionObserver(([entry]) => {
+        next.classList.toggle("offscreen", !entry.isIntersecting);
+        if (entry.isIntersecting) {
+            addEventListener("scroll", queue, { passive: true });
+            queue();
+        } else removeEventListener("scroll", queue);
+    }).observe(next);
 }
 
 /* Floating button: hidden beside the other buttons it would repeat or cover. */

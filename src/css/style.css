@@ -318,7 +318,7 @@ h2 {
 .motion-button:hover { border-color: var(--blue); }
 .motion-button i { width: 12px; height: 14px; border: solid var(--text); border-width: 0 4px; }
 .motion-button[aria-pressed="true"] i { border: 0; margin-left: 3px; background: var(--text); clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.paused .flags path { animation-play-state: paused !important; }
+.offscreen .flags path, .paused .flags path { animation-play-state: paused !important; }
 .paused .plan i { transition: none; }
 .paused .plan *, .paused .plan *::after { animation: none !important; }
 .paused .screen, .screen.free { overflow-y: auto !important; }
@@ -1286,7 +1286,7 @@ details[open] .service-arrow .icon { transform: rotate(90deg); }
     .paused .explore:not([hidden]) { display: none; }
 }
 
-/* Nothing scrolls the window for you with less motion, so a finger can. */
+/* With less motion a finger can always scroll the window. */
 @media (hover: none) and (prefers-reduced-motion: reduce) {
     .screen { overflow-y: auto; }
     .explore:not([hidden]) { display: none; }
