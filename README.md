@@ -25,6 +25,7 @@ python3 -m http.server 8000
 - **Pricing cards:** the three cards show one mountain drawing (`#range` in `index.html`), and `--slice` picks the third each card shows. If a price changes, also update "Save NPR 29,999" on the Both card and in the "Website, app or both?" answer.
 - **Prices, times and page limits:** they also appear on the service pages, in `llms.txt`, and in the `application/ld+json` block at the top of each page. Change them everywhere together.
 - **Common questions:** each page repeats its questions in its `application/ld+json` block. Keep the two the same.
+- **After changing the CSS or JavaScript:** change the `?v=` value after `style.css` or `app.js` in every page, including `404.html`. Browsers keep the old file for hours, and an old stylesheet on a new page looks broken. Any new value works.
 - **New pages:** add the address to `sitemap.xml`.
 - **Icons and mountains on the other pages:** they come from `assets/images/symbols.svg`, a copy of the drawings at the top of `index.html`.
 - **Pause button:** the button in the hero stops the headline, the chat and the flags.
