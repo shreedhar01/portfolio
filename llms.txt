@@ -1,0 +1,23 @@
+# Shreedhar Kala Magar
+
+> Independent full-stack developer in Nepal. Designs, builds and launches websites and mobile apps for small businesses, working alone with no agency or middleman. Contact: WhatsApp +977 986 6141911, or email from https://shreedhar.dev/#contact.
+
+## Services and starting prices
+
+- [Website](https://shreedhar.dev/website-developer-nepal/): from NPR 49,999. Up to 7 pages, a backend to edit words, photos and prices, launch, and setup for Google and AI assistants. About a month.
+- [Mobile app](https://shreedhar.dev/mobile-app-developer-nepal/): from NPR 99,999. Up to 10 screens, a backend, and submission to the store for iPhone or Android (one platform; both is quoted separately; Google or Apple reviews the app before it appears), and a store page written for search. Working without internet is possible if planned from the start. About a month and a half, before store review.
+- [Website and app together](https://shreedhar.dev/#pricing): from NPR 119,999 for up to 7 pages and 10 screens, updated from one place. That is NPR 29,999 less than the two starting prices added up. The app covers one platform. About two months, before store review.
+- Care after launch: optional, for an agreed monthly price.
+
+The client gets the full price before work starts and owns the finished website or app. Domain, hosting and app store account fees are separate.
+
+## Work
+
+- [Lumi Journeys](https://shreedhar.dev/work/lumi-journeys/): website and admin site for a trekking and tour company in Kathmandu. Live at https://lumijourneys.com. Google Lighthouse mobile test of its homepage, run by Shreedhar on 28 December 2026: Performance 99, Accessibility 100, Best Practices 100, SEO 100
+- [ShroudChat](https://shreedhar.dev/work/shroudchat/): Shreedhar's own free Android app, an AI chat that works without internet. On Google Play (https://play.google.com/store/apps/details?id=com.shreedhar01.shroudchat) and at https://shroudchat.com
+- Accepted open-source fix for React Native LiteRT-LM: https://github.com/hung-yueh/react-native-litert-lm/pull/26
+
+## Profiles
+
+- [GitHub](https://github.com/shreedhar01)
+- [LinkedIn](https://www.linkedin.com/in/shreedhar-kala-magar-7a66b424b)

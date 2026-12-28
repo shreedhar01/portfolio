@@ -1,5 +1,6 @@
 const PHONE = "9779866141911";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const still = () => reducedMotion.matches || document.documentElement.classList.contains("paused");
 const byId = (id) => document.getElementById(id);
 
 const openWhatsApp = (message) => {
@@ -18,7 +19,7 @@ const openWhatsApp = (message) => {
     }).observe(hero);
 
     setInterval(() => {
-        if (reducedMotion.matches || document.hidden || !heroVisible) return;
+        if (still() || document.hidden || !heroVisible) return;
         const next = words.find((word) => word.dataset.word !== hero.dataset.word);
         for (const word of words) {
             word.classList.toggle("enter", word === next);
@@ -68,17 +69,31 @@ const openWhatsApp = (message) => {
 
     const play = () => {
         stop();
-        if (reducedMotion.matches) return;
+        if (still()) return;
         const started = performance.now();
         const tick = () => show(((performance.now() - started) / 1000) % LENGTH);
         tick();
         timer = setInterval(tick, 90);
     };
 
+    let onScreen = false;
+    const refresh = () => (onScreen ? play() : stop());
     new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) play();
-        else stop();
+        onScreen = entry.isIntersecting;
+        refresh();
     }, { threshold: 0.35 }).observe(document.querySelector(".phone"));
+    addEventListener("motionchange", refresh);
+}
+
+/* Pause button in the hero: stops the headline, the chat and the flags. */
+{
+    const button = byId("motion");
+    button.hidden = reducedMotion.matches;
+    button.addEventListener("click", () => {
+        const paused = document.documentElement.classList.toggle("paused");
+        button.setAttribute("aria-pressed", paused);
+        dispatchEvent(new Event("motionchange"));
+    });
 }
 
 /* About: cross out "Agency" and "Middleman" once, when they come into view. */
@@ -124,8 +139,10 @@ if (!reducedMotion.matches) {
             slide.inert = index !== current;
         });
         byId("slide-number").textContent = current + 1;
+        byId("slide-name").textContent = slides[current].querySelector("h3").textContent;
     };
 
+    document.querySelector(".stage-controls").hidden = false;
     byId("slide-next").addEventListener("click", () => move(1));
     byId("slide-prev").addEventListener("click", () => move(-1));
 
@@ -221,9 +238,10 @@ if (!reducedMotion.matches) {
 
     const update = () => {
         queued = false;
-        if (reducedMotion.matches) return;
+        if (still()) return;
         if (touch.matches) {
             for (const screen of screens) {
+                if (screen.classList.contains("free")) continue;
                 const box = screen.getBoundingClientRect();
                 const progress = clamp((innerHeight * 0.1 - box.top) / box.height);
                 screen.scrollTop = progress * box.height * 1.5;
@@ -232,6 +250,15 @@ if (!reducedMotion.matches) {
         const left = next.getBoundingClientRect().bottom - innerHeight;
         sun.style.setProperty("--sunrise", `${clamp(left / (innerHeight * 0.8)) * 190}px`);
     };
+
+    // On touch screens a button hands the scrolling over, so a passing finger isn't trapped.
+    for (const button of document.querySelectorAll(".explore")) {
+        button.hidden = false;
+        button.addEventListener("click", () => {
+            const free = button.parentElement.querySelector(".screen").classList.toggle("free");
+            button.textContent = free ? "Done" : "Scroll this page";
+        });
+    }
 
     const queue = () => {
         if (queued) return;
@@ -255,18 +282,20 @@ if (!reducedMotion.matches) {
         }
         button.inert = covered.size > 0;
     }, { rootMargin: "0px 0px -15% 0px" });
-    observer.observe(document.querySelector(".hero-actions"));
+    observer.observe(document.querySelector(".hero-copy"));
     observer.observe(document.querySelector(".stage"));
+    observer.observe(document.querySelector(".services"));
+    observer.observe(document.querySelector(".about"));
     observer.observe(document.querySelector(".plans"));
-    observer.observe(byId("ask"));
+    observer.observe(document.querySelector(".questions"));
     observer.observe(document.querySelector(".next"));
 }
 
 /* Business name boxes, in the slider and at the end of the page. Both show the same name,
-   and "Build it" opens WhatsApp with it. */
+   and sending either one opens WhatsApp with it. */
 {
     const forms = [...document.querySelectorAll(".biz-form")];
-    const inputs = forms.map((form) => form.querySelector("input"));
+    const inputs = forms.map((form) => form.querySelector("[type=text]"));
 
     const show = (typed) => {
         const name = typed.trim();
@@ -285,13 +314,14 @@ if (!reducedMotion.matches) {
 
     forms.forEach((form, index) => {
         const input = inputs[index];
+        const kind = () => form.elements.kind?.value ?? "a website";
         input.addEventListener("input", () => {
             for (const other of inputs) if (other !== input) other.value = input.value;
             show(input.value);
         });
         form.addEventListener("submit", (event) => {
             event.preventDefault();
-            openWhatsApp(`Hello, I would like a website for ${input.value.trim() || "my business"}.`);
+            openWhatsApp(`Hello, I would like ${kind()} for ${input.value.trim() || "my business"}.`);
         });
     });
 
